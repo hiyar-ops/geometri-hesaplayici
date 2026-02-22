@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometri Hesaplayıcı</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    width:90%;
+    max-width:400px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+h2{
+    text-align:center;
+}
+
+select,input,button{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#2a5298;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1e3c72;
+}
+
+.result{
+    margin-top:10px;
+    font-weight:bold;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Geometri Hesaplayıcı</h2>
+
+    <select id="shape">
+        <option value="triangle">Üçgen Benzerliği</option>
+        <option value="thales">Thales</option>
+        <option value="butterfly">Kelebek</option>
+    </select>
+
+    <input type="number" id="a" placeholder="1. Kenar">
+    <input type="number" id="b" placeholder="2. Kenar">
+    <input type="number" id="c" placeholder="3. Kenar">
+    <input type="number" id="d" placeholder="4. Kenar">
+
+    <button onclick="calculate()">Hesapla</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+function calculate(){
+    let shape = document.getElementById("shape").value;
+    let a = parseFloat(document.getElementById("a").value);
+    let b = parseFloat(document.getElementById("b").value);
+    let c = parseFloat(document.getElementById("c").value);
+    let d = parseFloat(document.getElementById("d").value);
+    let result = document.getElementById("result");
+
+    if(shape === "triangle"){
+        // a/b = c/x  → x = (b*c)/a
+        let x = (b*c)/a;
+        result.innerText = "Bulunan Kenar: " + x.toFixed(2);
+    }
+
+    else if(shape === "thales"){
+        // a/b = c/d → x = (b*c)/a
+        let x = (b*c)/a;
+        result.innerText = "Bulunan Kenar: " + x.toFixed(2);
+    }
+
+    else if(shape === "butterfly"){
+        // a*b = c*x → x = (a*b)/c
+        let x = (a*b)/c;
+        result.innerText = "Bulunan Kenar: " + x.toFixed(2);
+    }
+}
+</script>
+
+</body>
+</html>
