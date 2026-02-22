@@ -3,55 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Geometri Hesaplayıcı</title>
+<title>Geometri Pro+</title>
 
 <style>
 body{
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    font-family: Arial;
+    background: linear-gradient(135deg,#141e30,#243b55);
+    color:white;
+    text-align:center;
     margin:0;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
 }
 
 .container{
-    background:white;
-    padding:25px;
-    border-radius:15px;
-    width:90%;
-    max-width:400px;
-    box-shadow:0 10px 25px rgba(0,0,0,0.3);
-}
-
-h2{
-    text-align:center;
+    padding:20px;
+    max-width:500px;
+    margin:auto;
 }
 
 select,input,button{
-    width:100%;
-    padding:10px;
-    margin:8px 0;
-    border-radius:8px;
-    border:1px solid #ccc;
+    padding:8px;
+    margin:5px;
+    border-radius:6px;
+    border:none;
+}
+
+input{
+    width:70px;
+    text-align:center;
 }
 
 button{
-    background:#2a5298;
-    color:white;
+    background:#00c6ff;
     font-weight:bold;
     cursor:pointer;
 }
 
-button:hover{
-    background:#1e3c72;
-}
-
 .result{
-    margin-top:10px;
+    margin-top:15px;
+    font-size:18px;
     font-weight:bold;
-    text-align:center;
 }
 </style>
 </head>
@@ -59,51 +49,99 @@ button:hover{
 <body>
 
 <div class="container">
-    <h2>Geometri Hesaplayıcı</h2>
 
-    <select id="shape">
-        <option value="triangle">Üçgen Benzerliği</option>
-        <option value="thales">Thales</option>
-        <option value="butterfly">Kelebek</option>
-    </select>
+<h2>Geometri Çözümleyici Pro</h2>
 
-    <input type="number" id="a" placeholder="1. Kenar">
-    <input type="number" id="b" placeholder="2. Kenar">
-    <input type="number" id="c" placeholder="3. Kenar">
-    <input type="number" id="d" placeholder="4. Kenar">
+<select id="shape" onchange="updateInputs()">
+    <option value="triangle">Üçgen Benzerliği</option>
+    <option value="thales">Thales</option>
+    <option value="butterfly">Kelebek</option>
+</select>
 
-    <button onclick="calculate()">Hesapla</button>
+<br>
 
-    <div class="result" id="result"></div>
+<label>Bilinmeyen Kenar:</label>
+<select id="unknown"></select>
+
+<div id="inputs"></div>
+
+<button onclick="calculate()">Hesapla</button>
+
+<div class="result" id="result"></div>
+
 </div>
 
 <script>
-function calculate(){
+
+function updateInputs(){
     let shape = document.getElementById("shape").value;
-    let a = parseFloat(document.getElementById("a").value);
-    let b = parseFloat(document.getElementById("b").value);
-    let c = parseFloat(document.getElementById("c").value);
-    let d = parseFloat(document.getElementById("d").value);
-    let result = document.getElementById("result");
+    let inputsDiv = document.getElementById("inputs");
+    let unknownSelect = document.getElementById("unknown");
+
+    inputsDiv.innerHTML = "";
+    unknownSelect.innerHTML = "";
+
+    let labels = [];
 
     if(shape === "triangle"){
-        // a/b = c/x  → x = (b*c)/a
-        let x = (b*c)/a;
-        result.innerText = "Bulunan Kenar: " + x.toFixed(2);
+        labels = ["a","b","c","d"];
     }
 
-    else if(shape === "thales"){
-        // a/b = c/d → x = (b*c)/a
-        let x = (b*c)/a;
-        result.innerText = "Bulunan Kenar: " + x.toFixed(2);
+    if(shape === "thales"){
+        labels = ["AB","AC","AD","AE"];
     }
 
-    else if(shape === "butterfly"){
-        // a*b = c*x → x = (a*b)/c
-        let x = (a*b)/c;
-        result.innerText = "Bulunan Kenar: " + x.toFixed(2);
+    if(shape === "butterfly"){
+        labels = ["a","b","c","d"];
     }
+
+    labels.forEach(label=>{
+        inputsDiv.innerHTML += `${label}: <input type="number" id="${label}"><br>`;
+        unknownSelect.innerHTML += `<option value="${label}">${label}</option>`;
+    });
 }
+
+function calculate(){
+    let shape = document.getElementById("shape").value;
+    let unknown = document.getElementById("unknown").value;
+    let resultBox = document.getElementById("result");
+
+    let values = {};
+    document.querySelectorAll("#inputs input").forEach(input=>{
+        values[input.id] = parseFloat(input.value);
+    });
+
+    let result;
+
+    if(shape === "triangle"){
+        // a/b = c/d
+        if(unknown === "a") result = (values.b * values.c)/values.d;
+        if(unknown === "b") result = (values.a * values.d)/values.c;
+        if(unknown === "c") result = (values.a * values.d)/values.b;
+        if(unknown === "d") result = (values.b * values.c)/values.a;
+    }
+
+    if(shape === "thales"){
+        // AB/AC = AD/AE
+        if(unknown === "AB") result = (values.AC * values.AD)/values.AE;
+        if(unknown === "AC") result = (values.AB * values.AE)/values.AD;
+        if(unknown === "AD") result = (values.AB * values.AE)/values.AC;
+        if(unknown === "AE") result = (values.AC * values.AD)/values.AB;
+    }
+
+    if(shape === "butterfly"){
+        // a*b = c*d
+        if(unknown === "a") result = (values.c * values.d)/values.b;
+        if(unknown === "b") result = (values.c * values.d)/values.a;
+        if(unknown === "c") result = (values.a * values.b)/values.d;
+        if(unknown === "d") result = (values.a * values.b)/values.c;
+    }
+
+    resultBox.innerText = "Sonuç: " + result.toFixed(2);
+}
+
+updateInputs();
+
 </script>
 
 </body>
